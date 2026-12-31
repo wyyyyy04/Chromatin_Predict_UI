@@ -1,0 +1,102 @@
+# AGENTS.md — AI 协作约定
+
+本文件是本仓库对 AI 编码助手的统一约定，与具体工具无关（Claude Code、Codex、Cursor 等均适用）。
+在本仓库进行任何代码改动前，先完整阅读本文件并遵守其中的流程和约束。
+`CLAUDE.md` 只是指向本文件的入口，内容以本文件为准。
+
+## 项目概览
+
+- 染色质相互作用预测平台（CIPP）前端，Vue 2.6 + Element UI 2.15 + Vuex 3 + Vue Router 3 + Vue CLI 4。
+- 后端仓库：`Chromatin_Predict_System`（Spring Boot），本地启动步骤见 `doc/local-dev-setup.md`。
+- 核心业务页：`src/views/chromatin.vue`（预测平台）；其余页面多为系统管理（用户、角色、菜单、字典、通知等）。
+
+## 常用命令
+
+- 开发：`npm run dev`（默认 80 端口，`/dev-api` 代理到后端 8080）
+- 构建：`npm run build:stage` / `npm run build:prod`
+- 无单元测试脚本、无 lint 脚本；改动后至少保证编译通过、页面能正常加载。
+
+## 仓库地图
+
+| 路径 | 职责 |
+|---|---|
+| `src/views` | 页面（`chromatin.vue` 为业务页，`system/`、`monitor/`、`tool/` 为管理页） |
+| `src/api` | 按后端模块封装的接口函数 |
+| `src/components` | 公共组件（`Pagination`、`RightToolbar`、`DictTag`、`FileUpload`、`ImageUpload`、`Editor`、`TreePanel` 等） |
+| `src/layout` | 布局（侧栏、顶栏、标签页、通知、帮助等） |
+| `src/router` + `src/permission.js` | 静态路由与动态路由守卫 |
+| `src/store/modules` | Vuex 状态（app、user、permission、settings、tagsView、dict、lock） |
+| `src/directive` | 自定义指令（`v-hasPermi`、`v-hasRole` 等） |
+| `src/utils/request.js` | 统一 axios 实例（token 注入、错误处理） |
+| `src/plugins` | 全局插件（缓存、下载、弹窗等） |
+
+## 工作流程（必须遵守）
+
+### 1. 改动前先出方案，确认后再动手
+
+除纯文字修改或单行修复外，任何改动都必须先输出方案并等待用户确认，再修改代码。
+方案必须包含以下内容：
+
+```markdown
+## 方案：<一句话标题>
+
+### 背景与目标
+为什么改、解决什么问题、预期达成什么。
+
+### 修复/实现思路
+核心做法及关键取舍，必要时给出数据流或流程说明。
+
+### 改动模块
+- `path/to/file`：具体做什么
+（只列必要的文件，不列无关文件）
+
+### 预期效果
+改完后可观察、可验证的表现（页面行为、接口调用、交互变化）。
+
+### 潜在风险及应对
+可能影响的功能、边界情况、回滚方式；没有风险也要写明"无"。
+
+### 不重复造轮子核对
+列出已检索过的可复用组件/工具函数/接口（如 `src/components`、`src/utils`、`src/api` 中已有项），
+说明复用哪个，或说明为何必须新建。
+
+### 最小化改动说明
+哪些地方刻意不改、为什么，确认没有顺带重构、格式化无关代码。
+```
+
+- 方案先以对话形式给出，用户确认后再改代码。
+- 涉及多个模块、架构调整或较大功能时，把方案保存为 `doc/plans/YYYY-MM-DD-主题.md` 并随改动一起提交，供后续 review 对照。
+- 如果实现过程中发现方案需要变更，先说明原因并更新方案，再继续。
+
+### 2. 改动原则
+
+- **最小改动**：只改与需求直接相关的代码，不顺手重构、不批量格式化无关文件。
+- **不重复造轮子**：动手前先搜索 `src/components`、`src/utils`、`src/api`、`src/directive`；优先复用已有组件和函数。
+- **不随意新增依赖**：确需新增时在方案中说明理由和替代方案。
+- **遵循现有风格**：Vue 2 Options API、Element UI 写法、现有命名和注释习惯。
+- **接口统一走 `src/utils/request.js`**，不直接裸写 axios。
+- **权限控制**：按钮/操作使用 `v-hasPermi`，菜单和路由遵循现有权限模型。
+- **不修改** `dist/`、`node_modules/`、`package-lock.json`（新增依赖除外）。
+- 前端接口字段以后端 DTO 为准；看不到后端代码时，不要臆造字段，先向用户确认。
+
+### 3. 改动后自检与交付
+
+- 保证编译通过（`npm run build:stage` 或开发服务启动无报错）。
+- 对照方案逐条核对"预期效果"是否满足。
+- 交付时输出变更摘要：改了哪些文件、如何验证、哪些部分未验证（例如需要人工看界面）。
+- 需要人工验收的视觉/交互效果要明确列出验收点。
+
+### 4. Review 约定
+
+- Review 以方案为基准：先看是否达成目标，再看是否有超出方案范围的改动。
+- 检查项：逻辑正确性、权限指令、接口字段与后端一致、loading/空态/错误态、
+  事件监听与定时器/图表实例是否在销毁时清理、是否复用已有组件、最小改动原则。
+- Review 意见按严重程度列出，附文件路径和行号，给出修复建议。
+
+## 文档维护
+
+- 架构、目录或协作约定变化时：更新本文件；架构细节写入 `docs/architecture.md`。
+- 业务逻辑或数据流变化时：更新 `docs/domain.md`；新术语写入 `docs/glossary.md`。
+- 重要技术决策写入 `docs/adr/`，一条决策一个文件。
+- 文档只写"为什么、约束、地图"，不抄代码细节；新增文档后在本节登记。
+- 现有文档：`docs/architecture.md`（架构与模块地图）、`doc/local-dev-setup.md`（本地启动清单）。
