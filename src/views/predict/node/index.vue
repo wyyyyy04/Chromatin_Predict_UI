@@ -3,7 +3,7 @@
     <div class="page-header">
       <div>
         <h2 class="page-title">服务器节点</h2>
-        <p class="page-subtitle">模型部署节点运行状态一览（活跃 / 繁忙 / 停止维护）</p>
+        <p class="page-subtitle">模型所在服务器节点运行状态一览（活跃 / 繁忙 / 停止维护）</p>
       </div>
       <div class="node-summary">
         <span v-for="item in statusSummary" :key="item.status" class="summary-item">
@@ -13,8 +13,29 @@
       </div>
     </div>
 
-    <el-table :data="nodeList">
-      <el-table-column label="节点名称" min-width="150" align="center">
+    <el-form :model="queryParams" :inline="true" size="small" class="filter-form">
+      <el-form-item label="模型名称" prop="modelName">
+        <el-select v-model="queryParams.modelName" placeholder="全部模型" clearable style="width: 180px">
+          <el-option v-for="item in modelOptions" :key="item" :label="item" :value="item" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="服务器名称" prop="nodeName">
+        <el-select v-model="queryParams.nodeName" placeholder="全部服务器" clearable style="width: 180px">
+          <el-option v-for="item in nodeOptions" :key="item" :label="item" :value="item" />
+        </el-select>
+      </el-form-item>
+      <el-form-item>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+      </el-form-item>
+    </el-form>
+
+    <el-table :data="filteredDeployments" row-key="rowKey">
+      <el-table-column label="模型名称" min-width="150" align="center">
+        <template slot-scope="scope">
+          <span class="model-name">{{ scope.row.modelName || '--' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="服务器节点" min-width="150" align="center">
         <template slot-scope="scope">
           <span class="node-name">{{ scope.row.nodeName }}</span>
         </template>
@@ -22,19 +43,6 @@
       <el-table-column label="节点地址" prop="nodeAddress" min-width="150" align="center">
         <template slot-scope="scope">
           <span class="mono">{{ scope.row.nodeAddress || '--' }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="部署模型" min-width="220" align="center">
-        <template slot-scope="scope">
-          <template v-if="scope.row.models && scope.row.models.length">
-            <el-tag
-              v-for="model in scope.row.models"
-              :key="model.modelId"
-              size="mini"
-              class="model-tag"
-            >{{ model.modelName }}</el-tag>
-          </template>
-          <span v-else class="muted">--</span>
         </template>
       </el-table-column>
       <el-table-column label="状态" width="120" align="center">
@@ -95,12 +103,37 @@ export default {
     return {
       loading: false,
       nodeList: [],
-      statusOptions: NODE_STATUS_OPTIONS
+      deploymentList: [],
+      statusOptions: NODE_STATUS_OPTIONS,
+      queryParams: {
+        modelName: undefined,
+        nodeName: undefined
+      }
     }
   },
   computed: {
     isAdmin() {
       return checkRole(['admin'])
+    },
+    modelOptions() {
+      const names = this.deploymentList.map(item => item.modelName).filter(Boolean)
+      return Array.from(new Set(names))
+    },
+    nodeOptions() {
+      const names = this.deploymentList.map(item => item.nodeName).filter(Boolean)
+      return Array.from(new Set(names))
+    },
+    filteredDeployments() {
+      const { modelName, nodeName } = this.queryParams
+      return this.deploymentList.filter(item => {
+        if (modelName && item.modelName !== modelName) {
+          return false
+        }
+        if (nodeName && item.nodeName !== nodeName) {
+          return false
+        }
+        return true
+      })
     },
     statusSummary() {
       return Object.keys(NODE_STATUS).map(status => ({
@@ -120,11 +153,41 @@ export default {
       this.loading = true
       listNode().then(res => {
         this.nodeList = (res && res.data) || []
+        this.buildDeployments()
       }).catch(() => {
         this.nodeList = []
+        this.deploymentList = []
       }).finally(() => {
         this.loading = false
       })
+    },
+    // 将“节点 + 模型列表”扁平化为模型-节点部署行：一个模型在一个节点上占一行
+    buildDeployments() {
+      const rows = []
+      this.nodeList.forEach(node => {
+        const models = node.models && node.models.length ? node.models : [null]
+        models.forEach(model => {
+          rows.push({
+            rowKey: node.nodeId + '-' + (model && model.modelId != null ? model.modelId : 'none'),
+            modelId: model ? model.modelId : null,
+            modelName: model ? model.modelName : '',
+            nodeId: node.nodeId,
+            nodeName: node.nodeName,
+            nodeAddress: node.nodeAddress,
+            status: node.status,
+            gpuUsage: node.gpuUsage,
+            memoryUsage: node.memoryUsage,
+            updateTime: node.updateTime
+          })
+        })
+      })
+      this.deploymentList = rows
+    },
+    resetQuery() {
+      this.queryParams = {
+        modelName: undefined,
+        nodeName: undefined
+      }
     },
     handleStatusChange(row, status) {
       if (row.status === status) {
@@ -170,6 +233,10 @@ export default {
     color: var(--text-secondary);
   }
 
+  .filter-form {
+    margin-bottom: 4px;
+  }
+
   .node-summary {
     display: flex;
     gap: 14px;
@@ -203,6 +270,11 @@ export default {
     background: #8F959E;
   }
 
+  .model-name {
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
   .node-name {
     font-weight: 500;
     color: var(--text-primary);
@@ -212,17 +284,6 @@ export default {
     font-family: Consolas, 'SFMono-Regular', Menlo, monospace;
     font-size: 12px;
     color: var(--text-secondary);
-  }
-
-  .model-tag {
-    margin: 2px 3px;
-    background: var(--color-primary-light);
-    border-color: transparent;
-    color: var(--color-primary);
-  }
-
-  .muted {
-    color: var(--text-placeholder);
   }
 
   .usage-cell {
