@@ -27,7 +27,9 @@ AI 协作流程见仓库根目录 `AGENTS.md`。
 | `src/router/index.js` | 静态路由（登录、404、个人中心、系统管理子页面等） |
 | `src/store/modules` | Vuex：`user`（token/角色/权限）、`permission`（动态路由）、`settings`、`app`、`tagsView`、`dict`、`lock` |
 | `src/api` | 按后端模块组织的接口函数，页面不直接拼 URL |
-| `src/views/chromatin.vue` | 核心业务页：染色质相互作用预测 |
+| `src/views/index.vue` | 管理员首页 Dashboard：用户数、在线用户数、预测任务数与平均指标（模型/细胞系筛选） |
+| `src/views/predict` | 预测业务：`task`（预测工作台/任务列表、任务详情）、`node`（服务器节点，一期 mock） |
+| `src/views/chromatin.vue` | 预留业务页（当前为空） |
 | `src/views/system` | 系统管理：用户、角色、菜单、部门、岗位、字典、参数、通知 |
 | `src/views/monitor` | 系统监控：在线用户、定时任务、日志、服务、缓存等 |
 | `src/views/tool` | 代码生成、表单构建、接口文档 |
