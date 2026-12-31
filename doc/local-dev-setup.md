@@ -118,15 +118,15 @@ export JAVA_HOME="C:\\env\\OpenJDK21\\jdk-21.0.13+9"
 Start-Process -FilePath 'C:\env\OpenJDK21\jdk-21.0.13+9\bin\java.exe' `
   -ArgumentList '-jar','C:\projects\graduation\Chromatin_Predict_System\ruoyi-admin\target\ruoyi-admin.jar',`
     '--spring.datasource.druid.master.password=root',`
-    '--ruoyi.profile=C:/Users/wuyuan5/AppData/Local/Temp/ruoyi-uploadPath' `
+    '--ruoyi.profile=C:/Users/wuyuan5/AppData/Local/Temp/chromatin-uploadPath' `
   -WorkingDirectory 'C:\projects\graduation\Chromatin_Predict_System' -WindowStyle Hidden `
   -RedirectStandardOutput 'C:\Users\wuyuan5\AppData\Local\Temp\chromatin-logs\backend.out.log' `
   -RedirectStandardError  'C:\Users\wuyuan5\AppData\Local\Temp\chromatin-logs\backend.err.log'
 ```
 - 覆盖说明：
   - `application-druid.yml` → `spring.datasource.druid.master.password: password`，本机实际为 `root`。
-  - `application.yml` → `ruoyi.profile: D:/ruoyi/uploadPath`，本机无 D 盘；需先 `mkdir` 上述临时目录。
-- 校验：日志出现 `若依启动成功` / `Started RuoYiApplication`，且 `netstat -ano | grep LISTENING | grep ":8080"` 有监听。
+  - `application.yml` → `ruoyi.profile: D:/chromatin/uploadPath`，本机无 D 盘；需先 `mkdir` 上述临时目录。
+- 校验：日志出现 `染色质相互作用预测平台启动成功`，且 `netstat -ano | grep LISTENING | grep ":8080"` 有监听。
 - 接口自检：`curl -s http://localhost:8080/captchaImage | head -c 100` 返回 `{"msg":"操作成功",...}`。
 
 ---
