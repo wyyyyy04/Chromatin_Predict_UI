@@ -3,6 +3,8 @@ import {
   FILTER_MODELS,
   getTaskStatusLabel,
   getTaskStatusClass,
+  getNodeStatusLabel,
+  getNodeStatusClass,
   buildDefaultTaskName,
   isValidFastaFileName,
   isValidTaskUuid,
@@ -45,5 +47,13 @@ describe('predict utils', () => {
     expect(formatMetric(0.9123)).toBe('91.23%')
     expect(formatMetric(null)).toBe('--')
     expect(formatMetric('abc')).toBe('--')
+  })
+
+  it('服务器节点状态映射', () => {
+    expect(getNodeStatusLabel('0')).toBe('活跃')
+    expect(getNodeStatusLabel('1')).toBe('繁忙')
+    expect(getNodeStatusLabel('2')).toBe('停止维护')
+    expect(getNodeStatusClass('1')).toBe('status-busy')
+    expect(getNodeStatusLabel('9')).toBe('未知状态')
   })
 })

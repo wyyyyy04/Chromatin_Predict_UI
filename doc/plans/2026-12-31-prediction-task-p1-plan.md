@@ -22,6 +22,12 @@
 
 **`cp_predict_task`**：`task_id`（varchar 32，主键，16 位字母数字 UUID 带 `-` 分组，形如 `abcd-ccdc-ju8a-bbde`）、`task_name`、`cell_line`、`model_id`、`model_name`（快照）、`file_name`、`file_url`、`status`（0待执行/1进行中/2已完成/3已取消）、`acc`、`mcc`、`f1`、`auprc`、`create_by/time`、`update_by/time`、`remark`；索引 status、create_by、cell_line、model_name。
 
+**`cp_server_node`**：`node_id`、`node_name`、`node_address`、`status`（0活跃/1繁忙/2停止维护）、`gpu_usage`、`memory_usage`、`order_num` 及审计字段。
+
+**`cp_model_node`**：`model_id` + `node_id` 关联表（唯一约束），支持一个模型部署在多个节点、一个节点部署多个模型；初始数据三个模型均部署在节点「本机电脑」（活跃）。
+
+执行模拟指标区间：ACC 0.87~0.92、MCC 0.71~0.79、F1 0.86~0.90、AUPRC 0.90~0.97（固定基准值 ± 随机波动）。
+
 #### 1.2 接口契约
 
 统一使用 `AjaxResult` / `TableDataInfo` 响应结构。
@@ -38,6 +44,8 @@
 | PUT | `/chromatin/task/cancel/{taskId}` | `chromatin:task:cancel` | 仅进行中可终止，置已取消 |
 | DELETE | `/chromatin/task/{taskIds}` | `chromatin:task:remove` | 批量删除；进行中任务拒绝删除；校验本人/管理员 |
 | GET | `/chromatin/task/stats` | `@ss.hasRole('admin')` | 按 modelName/cellLine 返回任务数、平均 ACC/MCC/F1/AUPRC（仅统计已完成任务） |
+| GET | `/chromatin/node/list` | `chromatin:node:list` | 查询服务器节点列表及每个节点部署的模型 |
+| PUT | `/chromatin/node/status` | `@ss.hasRole('admin')` | 管理员修改节点状态（0活跃 1繁忙 2停止维护） |
 
 公告不新增后端接口：复用现有 `/system/notice/list`、`/system/notice/{noticeId}`、`/system/notice/markRead` 等接口（`list` 需要 `system:notice:list` 权限）；普通角色通过「系统公告」菜单获得 `system:notice:list` 权限，前端复用现有 `src/views/system/notice/index.vue` 页面并隐藏管理操作。
 
@@ -53,9 +61,9 @@
 - 菜单调整内容：
   - `sys_menu` id=1 改名「系统工作台」；
   - id=108（日志管理）改为一级菜单「日志中心」，parent_id=0，order_num=4，操作日志/登录日志保持挂在 108 下；
-  - 新增一级目录「预测任务」（2000，path `predict`）及子菜单「预测工作台」（2001，组件 `predict/task/index`，原任务列表改名预测工作台）；不再保留旧的独立预测工作台页面/菜单；
-  - 新增一级目录「服务器节点」（2003，path `node`）及子菜单（2004，组件 `predict/node/index`，权限 `chromatin:node:list`）；
-  - 新增一级目录「系统公告」（2005，path `announcement`）及子菜单（2006，组件复用 `system/notice/index`，权限 `system:notice:list`）；
+  - 新增一级页面菜单「预测工作台」（2001，parent_id 0，path `predict/task`，组件 `predict/task/index`，权限 `chromatin:task:list`）；不再保留旧的独立预测工作台页面/菜单；单子菜单不保留「目录+子菜单」嵌套结构；
+  - 新增一级页面菜单「服务器节点」（2004，parent_id 0，path `predict/node`，组件 `predict/node/index`，权限 `chromatin:node:list`）；
+  - 新增一级页面菜单「系统公告」（2006，parent_id 0，path `announcement`，组件复用 `system/notice/index`，权限 `system:notice:list`）；
   - 新增预测任务按钮权限 2007~2012：`chromatin:task:query/add/edit/remove/execute/cancel`；
   - 普通角色 role_id=2 清空旧授权，仅授权 2000~2012。
 - 脚本落盘后再连接本地 MySQL（ry-vue）执行 `20261231_prediction_task.sql`，并核对表与菜单数据。
@@ -77,7 +85,7 @@
 | `src/views/predict/task/components/TaskCreateDialog.vue` | 两步新建弹窗：第一步细胞系单选卡片（K562/IMR90/GM12878）；第二步任务名（占位默认值 `细胞系-yyyyMMdd预测任务`）、模型下拉（来自 `/chromatin/model/list`，默认 SDP-ChroNet）、FASTA 拖拽上传（扩展名校验失败弹窗提示「需要 FASTA 格式的文件」）；右下角「创建」「创建并预测」；进入第二步时调用 `/chromatin/task/uuid` 获取幂等 UUID；关闭/取消重置表单 |
 | `src/views/predict/task/components/TaskEditDialog.vue` | 编辑弹窗：仅任务名称和模型，提交 PUT `/chromatin/task` |
 | `src/views/predict/task/detail.vue` | 任务详情页：基本信息卡片、ACC/MCC/F1/AUPRC 四个指标卡片、复用的 ROC / 性能图表（echarts，浅色主题新配色）；曲线数据在接口返回前按指标生成演示数据并写 TODO |
-| `src/views/predict/node/index.vue` | 服务器节点列表（mock）：节点名称、部署模型、状态标签（活跃/繁忙/停止维护）、资源占用、更新时间；无后端请求，代码中标注 TODO |
+| `src/views/predict/node/index.vue` | 服务器节点列表（后端 `/chromatin/node/list`）：节点名称、地址、部署模型标签、状态（活跃/繁忙/停止维护）、GPU/显存占用、更新时间；管理员可通过操作列修改节点状态 |
 | `src/views/system/notice/index.vue`（复用改造） | 系统公告只读复用：保留现有列表与详情抽屉（点击标题查看公告详情）；普通用户隐藏新增/修改/删除按钮、操作人员筛选、创建者列与表格勾选列、工具栏；管理员保持原通知公告管理功能不变 |
 
 #### 2.3 路由、菜单与角色
@@ -103,7 +111,7 @@
 ## 改动模块
 
 后端仓库 `Chromatin_Predict_System`（分支 `feature/prediction-task`）：
-- `ruoyi-admin/src/main/java/com/chromatin/**`：domain / mapper / service / impl / controller（新增；不包含公告 Controller，公告复用现有接口）
+- `ruoyi-admin/src/main/java/com/chromatin/**`：domain / mapper / service / impl / controller（新增；含任务、模型、服务器节点接口；不包含公告 Controller，公告复用现有接口）
 - `ruoyi-admin/src/main/resources/mapper/chromatin/*.xml`（新增）
 - `ruoyi-admin/src/main/resources/application.yml`：`typeAliasesPackage` 追加 `com.chromatin.**.domain`
 - `ruoyi-framework/.../config/ApplicationConfig.java`：`@MapperScan` 追加包路径
@@ -124,7 +132,7 @@
 
 - 管理员登录后首页为 Dashboard，可按模型/细胞系筛选查看任务数与平均 ACC/MCC/F1/AUPRC，同时展示用户数、在线用户数。
 - 管理员与普通用户均可使用「预测任务 > 预测工作台」：新建任务两步弹窗、任务列表筛选/分页、执行（10~20 秒后变已完成）、编辑、删除确认、终止进行中任务；普通用户仅见本人任务，登录后默认落在预测工作台（原任务列表）。
-- 任务详情展示四项指标与浅色主题图表；服务器节点列表以 mock 展示活跃/繁忙/停止维护；系统公告复用通知公告页面，普通用户只读查看。
+- 任务详情展示四项指标与浅色主题图表；服务器节点列表展示数据库中的节点与部署模型（初始为本机电脑/活跃），管理员可修改节点状态；系统公告复用通知公告页面，普通用户只读查看。
 - 普通用户侧边栏仅显示预测任务、服务器节点、系统公告三个一级菜单；管理员可见系统工作台、日志中心及其他后台菜单。
 
 ## 潜在风险及应对

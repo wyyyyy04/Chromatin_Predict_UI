@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container node-page">
+  <div class="app-container node-page" v-loading="loading">
     <div class="page-header">
       <div>
         <h2 class="page-title">服务器节点</h2>
@@ -16,98 +16,131 @@
     <el-table :data="nodeList">
       <el-table-column label="节点名称" min-width="150" align="center">
         <template slot-scope="scope">
-          <span class="node-name">{{ scope.row.name }}</span>
+          <span class="node-name">{{ scope.row.nodeName }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="部署模型" prop="modelName" min-width="130" align="center" />
-      <el-table-column label="节点地址" prop="address" min-width="160" align="center">
+      <el-table-column label="节点地址" prop="nodeAddress" min-width="150" align="center">
         <template slot-scope="scope">
-          <span class="mono">{{ scope.row.address }}</span>
+          <span class="mono">{{ scope.row.nodeAddress || '--' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="部署模型" min-width="220" align="center">
+        <template slot-scope="scope">
+          <template v-if="scope.row.models && scope.row.models.length">
+            <el-tag
+              v-for="model in scope.row.models"
+              :key="model.modelId"
+              size="mini"
+              class="model-tag"
+            >{{ model.modelName }}</el-tag>
+          </template>
+          <span v-else class="muted">--</span>
         </template>
       </el-table-column>
       <el-table-column label="状态" width="120" align="center">
         <template slot-scope="scope">
-          <span class="node-status" :class="'status-' + scope.row.status">
-            <i class="status-dot" />{{ statusLabel(scope.row.status) }}
+          <span class="node-status" :class="getNodeStatusClass(scope.row.status)">
+            <i class="status-dot" />{{ getNodeStatusLabel(scope.row.status) }}
           </span>
         </template>
       </el-table-column>
       <el-table-column label="GPU 占用" width="130" align="center">
         <template slot-scope="scope">
           <div class="usage-cell">
-            <span>{{ scope.row.gpuUsage }}%</span>
+            <span>{{ scope.row.gpuUsage || 0 }}%</span>
             <div class="usage-bar">
-              <span :style="{ width: scope.row.gpuUsage + '%' }" />
+              <span :style="{ width: (scope.row.gpuUsage || 0) + '%' }" />
             </div>
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="显存占用" prop="memoryUsage" width="130" align="center" />
+      <el-table-column label="显存占用" prop="memoryUsage" width="130" align="center">
+        <template slot-scope="scope">
+          <span>{{ scope.row.memoryUsage || '--' }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="更新时间" prop="updateTime" width="170" align="center" />
+      <el-table-column v-if="isAdmin" label="操作" width="130" align="center" fixed="right">
+        <template slot-scope="scope">
+          <el-dropdown size="mini" @command="status => handleStatusChange(scope.row, status)">
+            <el-button size="mini" type="text" icon="el-icon-edit">修改状态</el-button>
+            <el-dropdown-menu slot="dropdown">
+              <el-dropdown-item
+                v-for="item in statusOptions"
+                :key="item.value"
+                :command="item.value"
+                :disabled="scope.row.status === item.value"
+              >{{ item.label }}</el-dropdown-item>
+            </el-dropdown-menu>
+          </el-dropdown>
+        </template>
+      </el-table-column>
     </el-table>
   </div>
 </template>
 
 <script>
-// TODO 节点状态初始阶段使用 mock 数据，后续接入后端节点状态接口后替换
-const MOCK_NODES = [
-  {
-    nodeId: 'node-01',
-    name: '计算节点 01',
-    modelName: 'SDP-ChroNet',
-    address: '10.0.0.11:8080',
-    status: 'active',
-    gpuUsage: 12,
-    memoryUsage: '4.2 / 24 GB',
-    updateTime: '2026-12-31 10:20:00'
-  },
-  {
-    nodeId: 'node-02',
-    name: '计算节点 02',
-    modelName: 'SDP-BERT',
-    address: '10.0.0.12:8080',
-    status: 'busy',
-    gpuUsage: 86,
-    memoryUsage: '20.6 / 24 GB',
-    updateTime: '2026-12-31 10:19:30'
-  },
-  {
-    nodeId: 'node-03',
-    name: '计算节点 03',
-    modelName: 'SDP-MATT',
-    address: '10.0.0.13:8080',
-    status: 'maintenance',
-    gpuUsage: 0,
-    memoryUsage: '0 / 24 GB',
-    updateTime: '2026-12-30 18:00:00'
-  }
-]
-
-const STATUS_MAP = {
-  active: { label: '活跃' },
-  busy: { label: '繁忙' },
-  maintenance: { label: '停止维护' }
-}
+import { listNode, updateNodeStatus } from '@/api/predict/node'
+import {
+  NODE_STATUS,
+  NODE_STATUS_OPTIONS,
+  getNodeStatusLabel,
+  getNodeStatusClass
+} from '@/utils/predict'
+import { checkRole } from '@/utils/permission'
 
 export default {
   name: 'PredictNode',
   data() {
     return {
-      nodeList: MOCK_NODES
+      loading: false,
+      nodeList: [],
+      statusOptions: NODE_STATUS_OPTIONS
     }
   },
   computed: {
+    isAdmin() {
+      return checkRole(['admin'])
+    },
     statusSummary() {
-      return ['active', 'busy', 'maintenance'].map(status => ({
+      return Object.keys(NODE_STATUS).map(status => ({
         status,
-        label: STATUS_MAP[status].label,
+        label: NODE_STATUS[status].label,
         count: this.nodeList.filter(item => item.status === status).length
       }))
     }
   },
+  created() {
+    this.getList()
+  },
   methods: {
-    statusLabel(status) {
-      return (STATUS_MAP[status] && STATUS_MAP[status].label) || '未知'
+    getNodeStatusLabel,
+    getNodeStatusClass,
+    getList() {
+      this.loading = true
+      listNode().then(res => {
+        this.nodeList = (res && res.data) || []
+      }).catch(() => {
+        this.nodeList = []
+      }).finally(() => {
+        this.loading = false
+      })
+    },
+    handleStatusChange(row, status) {
+      if (row.status === status) {
+        return
+      }
+      const label = getNodeStatusLabel(status)
+      this.$confirm('确定将节点「' + row.nodeName + '」状态修改为「' + label + '」吗？', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        return updateNodeStatus({ nodeId: row.nodeId, status: status })
+      }).then(() => {
+        this.$message.success('节点状态修改成功')
+        this.getList()
+      }).catch(() => {})
     }
   }
 }
@@ -158,15 +191,15 @@ export default {
     display: inline-block;
   }
 
-  .dot-active {
+  .dot-0 {
     background: #16A34A;
   }
 
-  .dot-busy {
+  .dot-1 {
     background: #D97706;
   }
 
-  .dot-maintenance {
+  .dot-2 {
     background: #8F959E;
   }
 
@@ -179,6 +212,17 @@ export default {
     font-family: Consolas, 'SFMono-Regular', Menlo, monospace;
     font-size: 12px;
     color: var(--text-secondary);
+  }
+
+  .model-tag {
+    margin: 2px 3px;
+    background: var(--color-primary-light);
+    border-color: transparent;
+    color: var(--color-primary);
+  }
+
+  .muted {
+    color: var(--text-placeholder);
   }
 
   .usage-cell {

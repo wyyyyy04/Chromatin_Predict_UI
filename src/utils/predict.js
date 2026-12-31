@@ -18,12 +18,31 @@ export const TASK_STATUS_OPTIONS = Object.keys(TASK_STATUS).map(value => ({
   label: TASK_STATUS[value].label
 }))
 
+export const NODE_STATUS = {
+  '0': { label: '活跃', className: 'status-active' },
+  '1': { label: '繁忙', className: 'status-busy' },
+  '2': { label: '停止维护', className: 'status-maintenance' }
+}
+
+export const NODE_STATUS_OPTIONS = Object.keys(NODE_STATUS).map(value => ({
+  value,
+  label: NODE_STATUS[value].label
+}))
+
 export function getTaskStatusLabel(status) {
   return (TASK_STATUS[status] && TASK_STATUS[status].label) || '未知状态'
 }
 
 export function getTaskStatusClass(status) {
   return (TASK_STATUS[status] && TASK_STATUS[status].className) || 'status-pending'
+}
+
+export function getNodeStatusLabel(status) {
+  return (NODE_STATUS[status] && NODE_STATUS[status].label) || '未知状态'
+}
+
+export function getNodeStatusClass(status) {
+  return (NODE_STATUS[status] && NODE_STATUS[status].className) || 'status-active'
 }
 
 export function pad2(num) {
