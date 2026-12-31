@@ -10,13 +10,12 @@
     </template>
     <div class="right-menu">
       <template v-if="device!=='mobile'">
-        <search id="header-search" class="right-menu-item" />
+        <el-tooltip content="全屏" effect="dark" placement="bottom">
+          <screenfull id="screenfull" class="right-menu-item hover-effect" />
+        </el-tooltip>
 
-
-        <screenfull id="screenfull" class="right-menu-item hover-effect" />
-
-        <el-tooltip content="布局大小" effect="dark" placement="bottom">
-          <size-select id="size-select" class="right-menu-item hover-effect" />
+        <el-tooltip content="帮助文档" effect="dark" placement="bottom">
+          <help class="right-menu-item hover-effect" />
         </el-tooltip>
 
         <el-tooltip content="消息通知" effect="dark" placement="bottom">
@@ -34,9 +33,6 @@
           <router-link to="/user/profile">
             <el-dropdown-item>个人中心</el-dropdown-item>
           </router-link>
-          <el-dropdown-item @click.native="setLayout" v-if="setting">
-            <span>布局设置</span>
-          </el-dropdown-item>
           <el-dropdown-item @click.native="lockScreen">
             <span>锁定屏幕</span>
           </el-dropdown-item>
@@ -57,9 +53,8 @@ import TopBar from './TopBar'
 import Logo from './Sidebar/Logo'
 import Hamburger from '@/components/Hamburger'
 import Screenfull from '@/components/Screenfull'
-import SizeSelect from '@/components/SizeSelect'
-import Search from '@/components/HeaderSearch'
 import HeaderNotice from './HeaderNotice'
+import Help from './Help'
 
 export default {
   components: {
@@ -69,9 +64,8 @@ export default {
     TopBar,
     Hamburger,
     Screenfull,
-    SizeSelect,
-    Search,
-    HeaderNotice
+    HeaderNotice,
+    Help
   },
   computed: {
     ...mapGetters([
@@ -80,11 +74,6 @@ export default {
       'device',
       'nickName'
     ]),
-    setting: {
-      get() {
-        return this.$store.state.settings.showSettings
-      }
-    },
     navType: {
       get() {
         return this.$store.state.settings.navType
@@ -99,9 +88,6 @@ export default {
   methods: {
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')
-    },
-    setLayout(event) {
-      this.$emit('setLayout')
     },
     lockScreen() {
       const currentPath = this.$route.fullPath
@@ -132,18 +118,18 @@ export default {
 }
 
 .navbar {
-  height: 50px;
+  height: 56px;
   overflow: hidden;
   position: relative;
   background: #fff;
-  box-shadow: 0 1px 4px rgba(0,21,41,.08);
+  border-bottom: 1px solid #E8EAF0;
+  box-shadow: none;
   display: flex;
   align-items: center;
-  // padding: 0 8px;
   box-sizing: border-box;
 
   .hamburger-container {
-    line-height: 46px;
+    line-height: 56px;
     height: 100%;
     cursor: pointer;
     transition: background .3s;
@@ -152,9 +138,10 @@ export default {
     align-items: center;
     flex-shrink: 0;
     margin-right: 8px;
+    color: #646A73;
 
     &:hover {
-      background: rgba(0, 0, 0, .025)
+      background: #F5F6FA;
     }
   }
 
@@ -178,29 +165,33 @@ export default {
 
   .right-menu {
     height: 100%;
-    line-height: 50px;
+    line-height: 56px;
     display: flex;
     align-items: center;
     margin-left: auto;
+    padding-right: 8px;
 
     &:focus {
       outline: none;
     }
 
     .right-menu-item {
-      display: inline-block;
-      padding: 0 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
       height: 100%;
-      font-size: 18px;
-      color: #5a5e66;
+      font-size: 16px;
+      color: #646A73;
       vertical-align: text-bottom;
 
       &.hover-effect {
         cursor: pointer;
-        transition: background .3s;
+        transition: background .3s, color .3s;
 
         &:hover {
-          background: rgba(0, 0, 0, .025)
+          background: #F5F6FA;
+          color: #1F2329;
         }
       }
     }
@@ -210,23 +201,27 @@ export default {
       padding-right: 0px;
 
       .avatar-wrapper {
-        margin-top: 10px;
-        right: 8px;
+        margin-top: 0;
+        right: 4px;
         position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
 
         .user-avatar {
           cursor: pointer;
-          width: 30px;
-          height: 30px;
+          width: 28px;
+          height: 28px;
           border-radius: 50%;
         }
 
-        .user-nickname{
+        .user-nickname {
           position: relative;
-          bottom: 10px;
-          left: 2px;
+          bottom: 0;
+          left: 0;
           font-size: 14px;
-          font-weight: bold;
+          font-weight: 400;
+          color: #1F2329;
         }
 
         .el-icon-caret-bottom {

@@ -1,23 +1,42 @@
 /**
-* I think element-ui's default theme color is too light for long-term use.
-* So I modified the default color and you can modify it to your liking.
+* Element UI 编译期主题变量
+* 现代极简浅色系：靛蓝紫主色 + 冷灰中性色
 **/
 
 /* theme color */
-$--color-primary: #1890ff;
-$--color-success: #13ce66;
-$--color-warning: #ffba00;
-$--color-danger: #ff4949;
-// $--color-info: #1E1E1E;
+$--color-primary: #4F46E5;
+$--color-primary-light-1: #625BEB;
+$--color-primary-light-3: #857FF0;
+$--color-primary-light-5: #A9A5F5;
+$--color-primary-light-7: #CCC9F9;
+$--color-primary-light-8: #DEDCFC;
+$--color-primary-light-9: #F0EEFF;
+$--color-success: #16A34A;
+$--color-warning: #D97706;
+$--color-danger: #E5484D;
+$--color-info: #646A73;
+
+/* text color */
+$--color-text-primary: #1F2329;
+$--color-text-regular: #1F2329;
+$--color-text-secondary: #646A73;
+$--color-text-placeholder: #8F959E;
+
+/* border */
+$--border-color-base: #DFE1E6;
+$--border-color-light: #E8EAF0;
+$--border-color-lighter: #EEF0F4;
+$--border-color-extra-light: #F5F6FA;
+$--background-color-base: #F5F6FA;
+$--border-radius-base: 6px;
+$--border-radius-small: 4px;
 
 $--button-font-weight: 400;
 
-// $--color-text-regular: #1f2d3d;
-
-$--border-color-light: #dfe4ed;
-$--border-color-lighter: #e6ebf5;
-
-$--table-border: 1px solid #dfe6ec;
+$--table-border: 1px solid #EEF0F4;
+$--table-header-background-color: #F8F9FB;
+$--table-header-font-color: #646A73;
+$--table-row-hover-background-color: #F5F6FA;
 
 /* icon font path, required */
 $--font-path: '~element-ui/lib/theme-chalk/fonts';

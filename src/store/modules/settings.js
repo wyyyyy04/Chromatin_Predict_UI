@@ -6,8 +6,9 @@ const { sideTheme, showSettings, navType, tagsView, tagsViewPersist, tagsIcon, t
 const storageSetting = JSON.parse(localStorage.getItem('layout-setting')) || ''
 const state = {
   title: '',
-  theme: storageSetting.theme || '#409EFF',
-  sideTheme: storageSetting.sideTheme || sideTheme,
+  // 主题与侧边栏风格固定为新版浅色主题，忽略历史布局缓存
+  theme: '#4F46E5',
+  sideTheme: sideTheme,
   showSettings: showSettings,
   navType: storageSetting.navType === undefined ? navType : storageSetting.navType,
   tagsView: storageSetting.tagsView === undefined ? tagsView : storageSetting.tagsView,

@@ -137,11 +137,11 @@ export default {
 }
 .notice-popover .notice-mark-all {
   font-size: 12px;
-  color: #409EFF;
+  color: #4F46E5;
   font-weight: normal;
   cursor: pointer;
 }
-.notice-popover .notice-mark-all:hover { color: #2b7cc1; }
+.notice-popover .notice-mark-all:hover { color: #4338CA; }
 .notice-popover .notice-loading,
 .notice-popover .notice-empty {
   padding: 24px;

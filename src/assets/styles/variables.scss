@@ -8,20 +8,36 @@ $tiffany: #4AB7BD;
 $yellow:#FEC171;
 $panGreen: #30B08F;
 
+// 现代极简浅色主题设计 token
+$bg-page: #F5F6FA;
+$bg-card: #FFFFFF;
+$border-color: #E8EAF0;
+$border-control: #DFE1E6;
+$border-hover: #D9DCE3;
+$text-primary: #1F2329;
+$text-secondary: #646A73;
+$text-placeholder: #8F959E;
+$color-primary: #4F46E5;
+$color-primary-hover: #4338CA;
+$color-primary-light: #F0EEFF;
+$color-danger: #E5484D;
+$radius-card: 10px;
+$radius-control: 6px;
+
 // 默认菜单主题风格
 $base-menu-color: #bfcbd9;
 $base-menu-color-active: #ffffff;
 $base-menu-background: #1a1f2e;
 $base-logo-title-color: #ffffff;
 
-$base-menu-light-color:rgba(0,0,0,.70);
-$base-menu-light-background:#ffffff;
-$base-logo-light-title-color: #001529;
+$base-menu-light-color: #646A73;
+$base-menu-light-background: #FFFFFF;
+$base-logo-light-title-color: #1F2329;
 
-$base-sub-menu-background: #141824;
-$base-sub-menu-hover: rgba(255,255,255,.06);
+$base-sub-menu-background: #FFFFFF;
+$base-sub-menu-hover: #F5F6FA;
 
-$base-sidebar-width: 200px;
+$base-sidebar-width: 220px;
 
 // the :export directive is the magic sauce for webpack
 // https://www.bluematador.com/blog/how-to-share-variables-between-js-and-sass

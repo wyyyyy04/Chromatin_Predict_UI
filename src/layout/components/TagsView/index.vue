@@ -15,7 +15,6 @@
         :to="{ path: tag.path, query: tag.query, fullPath: tag.fullPath }"
         tag="span"
         class="tags-view-item"
-        :style="tagActiveStyle(tag)"
         @click.middle.native="!isAffix(tag) ? closeSelectedTag(tag) : ''"
         @contextmenu.prevent.native="openMenu(tag, $event)"
       >
@@ -91,9 +90,6 @@ export default {
     routes() {
       return this.$store.state.permission.routes
     },
-    theme() {
-      return this.$store.state.settings.theme
-    },
     tagsIcon() {
       return this.$store.state.settings.tagsIcon
     },
@@ -105,10 +101,9 @@ export default {
     },
     chromeVars() {
       if (this.tagsViewStyle !== 'chrome') return {}
-      const primary = this.theme || '#409EFF'
       return {
-        '--chrome-tab-active-bg': this.mixHexWithWhite(primary, 0.15),
-        '--chrome-tab-text-active': primary,
+        '--chrome-tab-active-bg': '#F0EEFF',
+        '--chrome-tab-text-active': '#4F46E5',
         '--chrome-wing-r': '14px'
       }
     }
@@ -148,25 +143,8 @@ export default {
         this.toggleFullscreen()
       }
     },
-    mixHexWithWhite(hex, ratio) {
-      const clean = hex.replace('#', '')
-      const r = parseInt(clean.substring(0, 2), 16)
-      const g = parseInt(clean.substring(2, 4), 16)
-      const b = parseInt(clean.substring(4, 6), 16)
-      const mr = Math.round(r * ratio + 255 * (1 - ratio))
-      const mg = Math.round(g * ratio + 255 * (1 - ratio))
-      const mb = Math.round(b * ratio + 255 * (1 - ratio))
-      return `rgb(${mr}, ${mg}, ${mb})`
-    },
     isActive(route) {
       return route.path === this.$route.path
-    },
-    tagActiveStyle(tag) {
-      if (!this.isActive(tag) || this.tagsViewStyle !== 'card') return {}
-      return {
-        "background-color": this.theme,
-        "border-color": this.theme
-      }
     },
     isAffix(tag) {
       return tag && tag.meta && tag.meta.affix
@@ -395,17 +373,17 @@ $tags-bar-height: 34px;
   height: $tags-bar-height;
   width: 100%;
   background: #fff;
-  border-bottom: 1px solid #d8dce5;
+  border-bottom: 1px solid #E8EAF0;
   display: flex;
   align-items: center;
   overflow: hidden;
 
   $btn-width: 28px;
-  $btn-color: #71717a;
-  $btn-hover-bg: #f0f2f5;
-  $btn-hover-color: #303133;
-  $btn-disabled-color: #c0c4cc;
-  $divider: 1px solid #d8dce5;
+  $btn-color: #646A73;
+  $btn-hover-bg: #F5F6FA;
+  $btn-hover-color: #1F2329;
+  $btn-disabled-color: #C0C4CC;
+  $divider: 1px solid #E8EAF0;
 
   .tags-nav-btn {
     flex-shrink: 0;
@@ -445,31 +423,32 @@ $tags-bar-height: 34px;
       cursor: pointer;
       height: 26px;
       line-height: 26px;
-      border: 1px solid #d8dce5;
-      color: #495060;
-      background: #fff;
-      padding: 0 8px;
+      border: 1px solid transparent;
+      color: #646A73;
+      background: transparent;
+      padding: 0 10px;
       font-size: 12px;
-      margin-left: 5px;
-      border-radius: 3px;
+      margin-left: 4px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+
+      &:hover {
+        background: #F5F6FA;
+        color: #1F2329;
+      }
 
       &:first-of-type { margin-left: 6px; }
       &:last-of-type  { margin-right: 15px; }
     }
   }
   &:not(.tags-view-container--chrome) .tags-view-wrapper .tags-view-item.active {
-    background-color: #42b983;
-    color: #fff;
-    border-color: #42b983;
+    background-color: #F0EEFF;
+    color: #4F46E5;
+    border-color: transparent;
+    font-weight: 500;
+
     &::before {
-      content: '';
-      background: #fff;
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      position: relative;
-      margin-right: 2px;
+      content: none !important;
     }
   }
 
@@ -513,25 +492,27 @@ $tags-bar-height: 34px;
     position: fixed;
     list-style-type: none;
     padding: 5px 0;
-    border-radius: 4px;
+    border-radius: 8px;
+    border: 1px solid #E8EAF0;
     font-size: 12px;
     font-weight: 400;
-    color: #333;
-    box-shadow: 2px 2px 3px 0 rgba(0, 0, 0, .3);
+    color: #1F2329;
+    box-shadow: 0 8px 24px rgba(31, 35, 41, .08);
 
     li {
       margin: 0;
       padding: 7px 16px;
       cursor: pointer;
       &:hover {
-        background: #eee;
+        background: #F5F6FA;
+        color: #4F46E5;
       }
     }
   }
   &.tags-view-container--chrome {
     --chrome-strip-bg: #ffffff;
-    --chrome-strip-border: #e4e7ed;
-    --chrome-tab-text: #606266;
+    --chrome-strip-border: #E8EAF0;
+    --chrome-tab-text: #646A73;
 
     overflow: visible;
     background: var(--chrome-strip-bg);
@@ -711,8 +692,8 @@ $tags-bar-height: 34px;
         vertical-align: -3px;
       }
       &:hover {
-        background-color: #b4bccc;
-        color: #fff;
+        background-color: #E8EAF0;
+        color: #1F2329;
       }
     }
   }

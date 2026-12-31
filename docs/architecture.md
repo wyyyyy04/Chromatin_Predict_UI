@@ -62,7 +62,8 @@ AI 协作流程见仓库根目录 `AGENTS.md`。
 ## 5. 布局结构
 
 `src/layout/index.vue` 组合 `Sidebar`、`Navbar`、`TagsView`、`AppMain` 等。
-顶栏包含通知 `HeaderNotice`、帮助入口 `Help`、用户菜单、主题设置等，按 `settings.js` 中的开关控制显示。
+顶栏包含全屏、帮助入口 `Help`、通知 `HeaderNotice`、用户菜单等，按 `settings.js` 中的开关控制显示。
+主题变量集中在 `src/assets/styles/variables.scss` 与 `index.scss` 的 `:root`，Element 编译期主色在 `element-variables.scss`，默认主题色在 `store/modules/settings.js`。
 
 ## 6. 约定与约束
 
