@@ -88,7 +88,12 @@ export default {
       return this.$store.state.tagsView.visitedViews
     },
     routes() {
-      return this.$store.state.permission.routes
+      const routes = this.$store.state.permission.routes
+      const roles = this.$store.state.user.roles || []
+      if (roles.includes('admin')) {
+        return routes
+      }
+      return routes.filter(route => route.path !== '')
     },
     tagsIcon() {
       return this.$store.state.settings.tagsIcon

@@ -33,7 +33,7 @@
       </el-form-item>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <el-row :gutter="10" class="mb8" v-if="isAdmin">
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -70,7 +70,7 @@
     </el-row>
 
     <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
+      <el-table-column type="selection" width="55" align="center" v-if="isAdmin" />
       <el-table-column label="序号" align="center" prop="noticeId" width="100" />
       <el-table-column label="公告标题" align="center" :show-overflow-tooltip="true">
         <template slot-scope="scope">
@@ -116,6 +116,16 @@
             @click="handleDelete(scope.row)"
             v-hasPermi="['system:notice:remove']"
           >删除</el-button>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="center" width="100" v-if="!isAdmin">
+        <template slot-scope="scope">
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-view"
+            @click="handleViewData(scope.row)"
+          >查看</el-button>
         </template>
       </el-table-column>
     </el-table>

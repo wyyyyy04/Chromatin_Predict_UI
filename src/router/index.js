@@ -167,6 +167,20 @@ export const dynamicRoutes = [
         meta: { title: '修改生成配置', activeMenu: '/tool/gen' }
       }
     ]
+  },
+  {
+    path: '/predict/task-detail',
+    component: Layout,
+    hidden: true,
+    permissions: ['chromatin:task:query'],
+    children: [
+      {
+        path: ':taskId',
+        component: () => import('@/views/predict/task/detail'),
+        name: 'PredictTaskDetail',
+        meta: { title: '任务详情', activeMenu: '/predict/task' }
+      }
+    ]
   }
 ]
 
