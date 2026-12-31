@@ -14,7 +14,9 @@
 
 - 开发：`npm run dev`（默认 80 端口，`/dev-api` 代理到后端 8080）
 - 构建：`npm run build:stage` / `npm run build:prod`
-- 无单元测试脚本、无 lint 脚本；改动后至少保证编译通过、页面能正常加载。
+- Lint：`npm run lint`（不自动修复；需修复时手动执行 `npm run lint -- --fix`）
+- 测试：`npm test`（Jest + @vue/test-utils，用例位于 `tests/unit/`）
+- 每次改动在 review 阶段必须执行 `npm run lint` 与 `npm test` 并确认通过；改动后至少保证编译通过、页面能正常加载。
 
 ## 仓库地图
 
@@ -91,7 +93,27 @@
 - Review 以方案为基准：先看是否达成目标，再看是否有超出方案范围的改动。
 - 检查项：逻辑正确性、权限指令、接口字段与后端一致、loading/空态/错误态、
   事件监听与定时器/图表实例是否在销毁时清理、是否复用已有组件、最小改动原则。
+- **Review 阶段必须运行 `npm run lint` 与 `npm test`，并在交付说明中记录结果；任一未通过不得提交。**
 - Review 意见按严重程度列出，附文件路径和行号，给出修复建议。
+
+## UI 视觉与卡片规范（必须遵守）
+
+新页面、新弹窗、新卡片必须沿用当前「现代极简浅色主题」，不得引入新的硬编码主色或旧版若依配色：
+
+- **颜色**：使用 `src/assets/styles/variables.scss` 的设计 token 或 `index.scss` 中 `:root` CSS 变量
+  （`--bg-page: #F5F6FA`、`--bg-card: #FFFFFF`、`--border-color: #E8EAF0`、`--text-primary: #1F2329`、
+  `--text-secondary: #646A73`、`--color-primary: #4F46E5`、`--color-primary-light: #F0EEFF`）。
+- **页面容器**：业务列表/详情页使用 `.app-container`（自动为白底圆角卡片），画布底色由 `AppMain` 提供；
+  不要自建整页背景色。自带深色全屏样式的页面（首页 `.home`、缓存大屏 `.tech-dashboard` 等）除外。
+- **卡片**：主内容卡片使用 `el-card` 或统一 `border: 1px solid #E8EAF0; border-radius: 10px; background: #fff;`，
+  不使用厚重阴影；表格表头 `#F8F9FB`、只保留浅色横向分割线。
+- **按钮**：主操作使用 `type="primary"`（实心 `#4F46E5`）；次要与危险按钮使用默认样式（白底 + `#D9DCE3` 细边框），
+  不使用 `success / warning / info / danger` 的彩色 `plain` 按钮。
+- **表单控件**：输入框/下拉统一高度 32px、圆角 6px、边框 `#DFE1E6`（由全局样式覆写，页面不要重复写死）。
+- **弹窗**：使用 `el-dialog` 默认样式（全局已统一圆角与头部/底部边框）；弹窗内分组可参考 `.help-doc` 的浅灰卡片写法。
+- **图表**：echarts 配色使用主色 `#4F46E5` 与中性灰序列，不使用旧版亮蓝/深色背景。
+
+以上全局样式集中在 `src/assets/styles/`，新增页面只需复用，不要复制粘贴样式文件。
 
 ## 文档维护
 
@@ -99,4 +121,6 @@
 - 业务逻辑或数据流变化时：更新 `docs/domain.md`；新术语写入 `docs/glossary.md`。
 - 重要技术决策写入 `docs/adr/`，一条决策一个文件。
 - 文档只写"为什么、约束、地图"，不抄代码细节；新增文档后在本节登记。
-- 现有文档：`docs/architecture.md`（架构与模块地图）、`doc/local-dev-setup.md`（本地启动清单）。
+- 现有文档：`docs/architecture.md`（架构与模块地图）、`doc/local-dev-setup.md`（本地启动清单）、
+  `doc/plans/2026-12-31-ui-theme-refresh.md`（浅色主题改造方案）、
+  `doc/plans/2026-12-31-prediction-task-priority.md`（预测任务平台需求与优先级）。

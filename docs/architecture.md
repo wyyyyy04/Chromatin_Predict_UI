@@ -14,7 +14,7 @@ AI 协作流程见仓库根目录 `AGENTS.md`。
 - Vue 2.6（Options API）+ Vue Router 3 + Vuex 3
 - Element UI 2.15
 - axios 0.30（统一封装在 `src/utils/request.js`）
-- Vue CLI 4 / webpack，无 TypeScript、无单元测试、无 lint 脚本
+- Vue CLI 4 / webpack，无 TypeScript；Lint 使用 ESLint（`npm run lint`），单元测试使用 Jest + @vue/test-utils（`npm test`）
 - 图表：echarts 5；其他工具库见 `package.json`
 
 ## 3. 目录与模块职责
@@ -71,6 +71,8 @@ AI 协作流程见仓库根目录 `AGENTS.md`。
 - 新增按钮权限：后端菜单配置权限标识，前端用 `v-hasPermi`。
 - 复用优先：分页用 `Pagination`，表格工具用 `RightToolbar`，字典展示用 `DictTag`，上传用 `FileUpload`/`ImageUpload`。
 - 接口统一走 `request.js`，不裸写 axios。
+- 新增页面/卡片/弹窗必须遵循「现代极简浅色主题」：使用 `src/assets/styles/variables.scss` 的设计 token 或 `index.scss` 的 `:root` CSS 变量，不硬编码旧版蓝色，不使用彩色 plain 按钮；页面使用 `.app-container` 卡片规范（详见 `AGENTS.md` 的「UI 视觉与卡片规范」）。
+- 每次改动在 review 阶段必须运行 `npm run lint` 与 `npm test`。
 - 不提交 `dist/`、`node_modules/`、`package-lock.json`（见 `.gitignore`）。
 
 ## 7. 文档索引
