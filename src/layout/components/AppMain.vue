@@ -1,9 +1,7 @@
 <template>
   <section class="app-main">
     <transition name="fade-transform" mode="out-in">
-      <keep-alive :include="cachedViews">
-        <router-view v-if="!$route.meta.link" :key="key" />
-      </keep-alive>
+      <router-view v-if="!$route.meta.link" :key="key" />
     </transition>
     <iframe-toggle />
     <copyright />
@@ -18,9 +16,6 @@ export default {
   name: 'AppMain',
   components: { iframeToggle, copyright },
   computed: {
-    cachedViews() {
-      return this.$store.state.tagsView.cachedViews
-    },
     key() {
       return this.$route.path
     }

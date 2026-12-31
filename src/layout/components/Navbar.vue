@@ -146,7 +146,9 @@ export default {
   }
 
   .breadcrumb-container {
-    flex-shrink: 0;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
   }
 
   .topmenu-container {

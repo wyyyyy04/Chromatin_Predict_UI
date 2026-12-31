@@ -33,7 +33,7 @@ AI 协作流程见仓库根目录 `AGENTS.md`。
 | `src/views/system` | 系统管理：用户、角色、菜单、部门、岗位、字典、参数、通知 |
 | `src/views/monitor` | 系统监控：在线用户、定时任务、日志、服务、缓存等 |
 | `src/views/tool` | 代码生成、表单构建、接口文档 |
-| `src/layout` | 页面框架：侧栏 `Sidebar`、顶栏 `Navbar`、标签页 `TagsView`、`AppMain`、通知 `HeaderNotice`、帮助 `Help` |
+| `src/layout` | 页面框架：侧栏 `Sidebar`、顶栏 `Navbar`、`AppMain`、通知 `HeaderNotice`、帮助 `Help`（TagsView 已停用，页面不缓存） |
 | `src/components` | 公共组件（分页、字典标签、文件/图片上传、富文本、树面板等） |
 | `src/directive` | 自定义指令：`v-hasPermi`、`v-hasRole` |
 | `src/utils` | 工具函数；`request.js` 为 axios 实例（token 注入、统一错误处理） |
@@ -63,8 +63,8 @@ AI 协作流程见仓库根目录 `AGENTS.md`。
 
 ## 5. 布局结构
 
-`src/layout/index.vue` 组合 `Sidebar`、`Navbar`、`TagsView`、`AppMain` 等。
-顶栏包含全屏、帮助入口 `Help`、通知 `HeaderNotice`、用户菜单等，按 `settings.js` 中的开关控制显示。
+`src/layout/index.vue` 组合 `Sidebar`、`Navbar`、`AppMain` 等，不再渲染 TagsView（页面切换不缓存）。
+顶栏包含左侧单行面包屑（模块名/当前页）、全屏、帮助入口 `Help`、通知 `HeaderNotice`、用户菜单等，按 `settings.js` 中的开关控制显示。
 主题变量集中在 `src/assets/styles/variables.scss` 与 `index.scss` 的 `:root`，Element 编译期主色在 `element-variables.scss`，默认主题色在 `store/modules/settings.js`。
 
 ## 6. 约定与约束

@@ -5,7 +5,6 @@
         <el-button size="mini" icon="el-icon-arrow-left" @click="goBack">返回</el-button>
         <div class="title-wrap">
           <h2 class="task-title">{{ task.taskName || '任务详情' }}</h2>
-          <span class="task-id mono">{{ task.taskId }}</span>
         </div>
         <span v-if="task.status" class="status-pill" :class="getTaskStatusClass(task.status)">
           <i class="status-dot" />{{ getTaskStatusLabel(task.status) }}
@@ -291,8 +290,8 @@ export default {
 
   .title-wrap {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    align-items: center;
+    min-width: 0;
   }
 
   .task-title {
@@ -300,15 +299,9 @@ export default {
     font-size: 17px;
     font-weight: 600;
     color: var(--text-primary);
-  }
-
-  .task-id {
-    font-size: 12px;
-    color: var(--text-secondary);
-  }
-
-  .mono {
-    font-family: Consolas, 'SFMono-Regular', Menlo, monospace;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 

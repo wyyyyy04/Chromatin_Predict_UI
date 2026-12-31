@@ -64,10 +64,10 @@
       >新建任务</el-button>
     </div>
 
-    <el-table v-loading="loading" :data="taskList">
+    <el-table v-loading="loading" :data="taskList" @row-click="handleRowClick">
       <el-table-column label="任务 ID" min-width="200" align="center">
         <template slot-scope="scope">
-          <a class="task-link mono" @click="goDetail(scope.row)">{{ scope.row.taskId }}</a>
+          <a class="task-link mono" @click.stop="goDetail(scope.row)">{{ scope.row.taskId }}</a>
         </template>
       </el-table-column>
       <el-table-column label="任务名称" prop="taskName" min-width="190" :show-overflow-tooltip="true" align="center" />
@@ -84,40 +84,41 @@
       <el-table-column label="创建人" prop="createBy" width="110" align="center" />
       <el-table-column label="操作" width="190" align="center" fixed="right" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-            v-if="canExecute(scope.row)"
-            size="mini"
-            type="text"
-            icon="el-icon-video-play"
-            v-hasPermi="['chromatin:task:execute']"
-            @click="handleExecute(scope.row)"
-          >执行</el-button>
-          <el-button
-            v-if="scope.row.status === '1'"
-            size="mini"
-            type="text"
-            icon="el-icon-switch-button"
-            v-hasPermi="['chromatin:task:cancel']"
-            @click="handleCancel(scope.row)"
-          >终止</el-button>
-          <el-dropdown size="mini" @command="command => handleCommand(command, scope.row)">
-            <el-button size="mini" type="text" icon="el-icon-d-arrow-right">更多</el-button>
-            <el-dropdown-menu slot="dropdown">
-              <el-dropdown-item command="detail" icon="el-icon-view">详情</el-dropdown-item>
-              <el-dropdown-item
-                command="edit"
-                icon="el-icon-edit"
-                :disabled="!canEdit(scope.row)"
-                v-hasPermi="['chromatin:task:edit']"
-              >编辑</el-dropdown-item>
-              <el-dropdown-item
-                command="delete"
-                icon="el-icon-delete"
-                :disabled="scope.row.status === '1'"
-                v-hasPermi="['chromatin:task:remove']"
-              >删除</el-dropdown-item>
-            </el-dropdown-menu>
-          </el-dropdown>
+          <div class="row-actions" @click.stop>
+            <el-button
+              v-if="canExecute(scope.row)"
+              size="mini"
+              type="text"
+              icon="el-icon-video-play"
+              v-hasPermi="['chromatin:task:execute']"
+              @click="handleExecute(scope.row)"
+            >执行</el-button>
+            <el-button
+              v-if="scope.row.status === '1'"
+              size="mini"
+              type="text"
+              icon="el-icon-switch-button"
+              v-hasPermi="['chromatin:task:cancel']"
+              @click="handleCancel(scope.row)"
+            >终止</el-button>
+            <el-dropdown size="mini" @command="command => handleCommand(command, scope.row)">
+              <el-button size="mini" type="text" icon="el-icon-d-arrow-right">更多</el-button>
+              <el-dropdown-menu slot="dropdown">
+                <el-dropdown-item
+                  command="edit"
+                  icon="el-icon-edit"
+                  :disabled="!canEdit(scope.row)"
+                  v-hasPermi="['chromatin:task:edit']"
+                >编辑</el-dropdown-item>
+                <el-dropdown-item
+                  command="delete"
+                  icon="el-icon-delete"
+                  :disabled="scope.row.status === '1'"
+                  v-hasPermi="['chromatin:task:remove']"
+                >删除</el-dropdown-item>
+              </el-dropdown-menu>
+            </el-dropdown>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -241,10 +242,18 @@ export default {
     goDetail(row) {
       this.$router.push({ path: '/predict/task-detail/' + row.taskId })
     },
+    handleRowClick(row, column) {
+      if (column && column.label === '操作') {
+        return
+      }
+      const selection = window.getSelection ? window.getSelection().toString() : ''
+      if (selection) {
+        return
+      }
+      this.goDetail(row)
+    },
     handleCommand(command, row) {
-      if (command === 'detail') {
-        this.goDetail(row)
-      } else if (command === 'edit') {
+      if (command === 'edit') {
         if (!this.canEdit(row)) {
           this.$message.warning('仅待执行或已完成的任务可以编辑')
           return
@@ -334,6 +343,16 @@ export default {
   .mono {
     font-family: Consolas, 'SFMono-Regular', Menlo, monospace;
     letter-spacing: .2px;
+  }
+
+  ::v-deep .el-table__body-wrapper .el-table__row {
+    cursor: pointer;
+  }
+
+  .row-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
   }
 }
 

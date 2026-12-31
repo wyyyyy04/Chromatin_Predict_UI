@@ -178,7 +178,7 @@ export const dynamicRoutes = [
         path: ':taskId',
         component: () => import('@/views/predict/task/detail'),
         name: 'PredictTaskDetail',
-        meta: { title: '任务详情', activeMenu: '/predict/task' }
+        meta: { title: '任务详情', activeMenu: '/predict/task', module: '预测工作台' }
       }
     ]
   }
